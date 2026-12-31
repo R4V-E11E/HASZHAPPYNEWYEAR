@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year, my love</title>
+<meta name="claude:search" content="A New Year greeting card page. Fireworks burst across a night sky, then a love letter pops out saying Happy New Year. Tapping launches more fireworks.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(#0d1440,#3a1d5c);color:#3b1f3f;overflow:hidden;display:grid;place-items:center;cursor:pointer}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.letter{position:relative;box-sizing:border-box;width:min(90vw,440px);max-height:92%;overflow:auto;padding:28px 26px;background:#fff6f4;border-radius:6px;border:10px solid #f4a9bd;box-shadow:0 0 60px #ff9ec455;text-align:center;opacity:0;transform:scale(.1) rotate(-12deg);transition:transform .9s cubic-bezier(.2,1.5,.4,1),opacity .4s;cursor:auto}
+.letter.open{opacity:1;transform:none}
+h1{font:800 clamp(2rem,10vw,3rem)/1.05 Fraunces,Georgia,serif;margin:0 0 16px;color:#c0245c}
+p{font:500 1.4rem/1.4 Caveat,cursive;margin:0 0 12px}
+.sign{font-weight:700;color:#c0245c}
+@media (prefers-reduced-motion:reduce){.letter{transition:opacity .4s;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main class="letter" id="letter">
+<h1>HAPPY NEW YEAR</h1>
+<p>My love, as the fireworks light up the sky, I just want you to know that you’re the brightest part of my year. Thank you for every laugh, for your patience, and for staying beside me on both the good days and the hard ones. In this new year, I hope you get everything you’ve been working for, and I hope I get to be there to cheer you on. I can’t wait to make more memories with you. I love you, today and all the days after.</p>
+<p class="sign">Forever yours, Sfarah ♥</p>
+</main>
+<script>
+const c=document.getElementById('sky'),x=c.getContext('2d');
+let W,H,bits=[];
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+size();addEventListener('resize',size);
+function boom(px=Math.random()*W,py=Math.random()*H*.7){
+  const hue=Math.random()*360;
+  for(let i=0;i<70;i++){
+    const a=i/70*6.283,s=1+Math.random()*4;
+    bits.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,hue});
+  }
+}
+function frame(){
+  x.clearRect(0,0,W,H);
+  bits=bits.filter(b=>b.life>0);
+  for(const b of bits){
+    b.x+=b.vx;b.y+=b.vy;b.vy+=.035;b.vx*=.98;b.vy*=.98;b.life-=.012;
+    x.fillStyle=`hsla(${b.hue},100%,70%,${Math.max(b.life,0)})`;
+    x.beginPath();x.arc(b.x,b.y,2.2,0,6.283);x.fill();
+  }
+  requestAnimationFrame(frame);
+}
+frame();
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!calm){
+  for(let i=0;i<8;i++)setTimeout(boom,i*300);
+  setInterval(()=>{if(!document.hidden)boom()},900);
+}
+setTimeout(()=>document.getElementById('letter').classList.add('open'),calm?0:2500);
+addEventListener('pointerdown',e=>boom(e.clientX,e.clientY));
+</script>
+</body>
+</html>
